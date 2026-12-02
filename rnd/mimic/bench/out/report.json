@@ -1,0 +1,273 @@
+{
+  "kapandji": {
+    "score": 10,
+    "passed": true,
+    "tol_mm": 1.0,
+    "targets": [
+      {
+        "n": 1,
+        "name": "index proximal phalanx, radial side",
+        "error_mm": 0.0003281438671655368,
+        "flex": 0.0,
+        "reached": true
+      },
+      {
+        "n": 2,
+        "name": "index middle phalanx, radial side",
+        "error_mm": 0.0020640929099882688,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 3,
+        "name": "index tip",
+        "error_mm": 0.013948595161749483,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 4,
+        "name": "middle tip",
+        "error_mm": 0.00028404557771664896,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 5,
+        "name": "ring tip",
+        "error_mm": 0.0026693754739317427,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 6,
+        "name": "little tip",
+        "error_mm": 0.008393425202058227,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 7,
+        "name": "little DIP crease",
+        "error_mm": 0.008063658888913042,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 8,
+        "name": "little PIP crease",
+        "error_mm": 0.012909598340760803,
+        "flex": 0.6000000000000001,
+        "reached": true
+      },
+      {
+        "n": 9,
+        "name": "little MCP crease",
+        "error_mm": 0.03475805189697215,
+        "flex": 0.0,
+        "reached": true
+      },
+      {
+        "n": 10,
+        "name": "distal palmar crease",
+        "error_mm": 0.0025359922132452833,
+        "flex": 0.0,
+        "reached": true
+      }
+    ]
+  },
+  "coverage": {
+    "grasps": [
+      {
+        "name": "large_diameter",
+        "feix_id": 1,
+        "kind": "power",
+        "problem": null
+      },
+      {
+        "name": "small_diameter",
+        "feix_id": 2,
+        "kind": "power",
+        "problem": null
+      },
+      {
+        "name": "medium_wrap",
+        "feix_id": 3,
+        "kind": "power",
+        "problem": null
+      },
+      {
+        "name": "power_sphere",
+        "feix_id": 11,
+        "kind": "power",
+        "problem": null
+      },
+      {
+        "name": "precision_sphere",
+        "feix_id": 13,
+        "kind": "precision",
+        "problem": null
+      },
+      {
+        "name": "tripod",
+        "feix_id": 14,
+        "kind": "precision",
+        "problem": null
+      },
+      {
+        "name": "tip_pinch",
+        "feix_id": 24,
+        "kind": "precision",
+        "problem": null
+      },
+      {
+        "name": "palmar_pinch",
+        "feix_id": 9,
+        "kind": "precision",
+        "problem": null
+      },
+      {
+        "name": "lateral_pinch",
+        "feix_id": 16,
+        "kind": "intermediate",
+        "problem": null
+      },
+      {
+        "name": "hook",
+        "feix_id": 18,
+        "kind": "power",
+        "problem": null
+      },
+      {
+        "name": "parallel_extension",
+        "feix_id": 22,
+        "kind": "precision",
+        "problem": null
+      },
+      {
+        "name": "sphere_4_finger",
+        "feix_id": 26,
+        "kind": "power",
+        "problem": null
+      }
+    ],
+    "valid": 12,
+    "feix_fraction": 0.36363636363636365,
+    "kinds": [
+      "intermediate",
+      "power",
+      "precision"
+    ],
+    "missing_required": [],
+    "passed": true
+  },
+  "ycb": {
+    "held": 10,
+    "passed": true,
+    "lift_min_m": 0.1,
+    "slip_max_m": 0.005,
+    "picks": [
+      {
+        "object": "apple",
+        "grasp": "precision_sphere",
+        "lift_m": 0.11859753791840233,
+        "slip_m": 0.0009549580854807551,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "banana",
+        "grasp": "small_diameter",
+        "lift_m": 0.11325602719414887,
+        "slip_m": 0.00322827625236674,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "foam_brick",
+        "grasp": "power_sphere",
+        "lift_m": 0.10690196175807223,
+        "slip_m": 0.0007558203426896458,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "lemon",
+        "grasp": "power_sphere",
+        "lift_m": 0.11829754117966998,
+        "slip_m": 0.0019482023366091314,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "orange",
+        "grasp": "precision_sphere",
+        "lift_m": 0.11399963509797323,
+        "slip_m": 0.0005906121373472416,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "potted_meat_can",
+        "grasp": "sphere_4_finger",
+        "lift_m": 0.10927688390504552,
+        "slip_m": 0.0017425013803793912,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "rubiks_cube",
+        "grasp": "sphere_4_finger",
+        "lift_m": 0.11551441262606127,
+        "slip_m": 0.000351211017585757,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "tennis_ball",
+        "grasp": "power_sphere",
+        "lift_m": 0.12533968190248665,
+        "slip_m": 0.0015545681254851976,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "tomato_soup_can",
+        "grasp": "sphere_4_finger",
+        "lift_m": 0.10375142618715774,
+        "slip_m": 0.0007289024273022326,
+        "success": true,
+        "frames": 162
+      },
+      {
+        "object": "tuna_fish_can",
+        "grasp": "sphere_4_finger",
+        "lift_m": 0.1094421578737404,
+        "slip_m": 0.002941458095621946,
+        "success": true,
+        "frames": 162
+      }
+    ]
+  },
+  "renders": {
+    "mp4": "ycb_picks.mp4",
+    "mp4_frames": 1620,
+    "pngs": 12,
+    "png_files": [
+      "grasp_18_hook.png",
+      "grasp_01_large_diameter.png",
+      "grasp_16_lateral_pinch.png",
+      "grasp_03_medium_wrap.png",
+      "grasp_09_palmar_pinch.png",
+      "grasp_22_parallel_extension.png",
+      "grasp_11_power_sphere.png",
+      "grasp_13_precision_sphere.png",
+      "grasp_02_small_diameter.png",
+      "grasp_26_sphere_4_finger.png",
+      "grasp_24_tip_pinch.png",
+      "grasp_14_tripod.png"
+    ],
+    "passed": true
+  },
+  "passed": true
+}

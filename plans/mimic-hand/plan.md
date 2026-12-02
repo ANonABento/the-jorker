@@ -52,3 +52,17 @@ See the task list in chat (6 tasks, in dependency order).
 - Done: `rnd/mimic/model/grasps.py`, 12 Feix grasps (large/small diameter, medium wrap, power/precision/4-finger sphere, tripod, tip/palmar/lateral pinch, hook, parallel extension) as joint poses; tripod and the pinches add fingertip targets solved with the task-3 IK. `model/ycb.py`: 10 YCB objects as primitives with YCB size/mass and per-object friction/solref/solimp. `model/scene.py` mounts the hand on x/y/z slides (gravity-compensated) over a floor. `model/pick.py`: preshape, descend, close, lift 12 cm, hold 3 s, with a tuned per-object approach offset. `tests/test_ycb_pick.py`: 10/10 objects lift >= 10 cm with <= 5 mm slip in the hold.
 - Left: grasps are palm-down only. Offsets came from a random search, and several picks (tuna can, apple, orange, foam brick, banana) fail when the offset moves 3 mm, so treat them as tuned, not robust. Objects are primitives, not the scanned YCB meshes. Sizes and masses are from memory of the YCB table and were not re-checked.
 - Surprise: the task-2 thumb barely opposes the fingers. Thumb and index tips share only a small region around (-41, 72, -34) mm in the hand frame, so pinch targets sit there. Most holds are fingers pressing the object into the palm, not true thumb opposition. A better thumb CMC axis would help task 5's coverage numbers.
+
+### Task 5 handoff: benchmark suite and demo renders
+- Done: `rnd/mimic/bench/` (kapandji, coverage, render, run). `python -m bench.run` exits 0:
+  Kapandji 10/10 (1 mm), 12 valid grasps covering power/intermediate/precision, YCB 10/10 held,
+  `bench/out/ycb_picks.mp4` (162 frames per object) and 12 grasp PNGs, `report.json` + `report.md`.
+- Surprise: the task-2 thumb could not oppose at all (Kapandji 0/10, misses 30-130 mm): no
+  metacarpal (61 mm long) and flexing in the palm plane. Fixed in `hand_anthro.yaml`: thumb
+  1.45x middle finger incl. metacarpal, split 0.46/0.31/0.23, CMC at x 0.45 / y 0.20, CMC frame
+  euler (75, -77, 71). That broke every task-4 pick, so: pinch targets moved, pre-shape now
+  opens the thumb with the fingers, `Pick` takes a per-object thumb pose (searched in sim), and
+  `FingerIK` drops joints pinned at a limit from the step (the longer thumb stalled 1.3 mm off
+  one random target with a joint at its limit).
+- Left: Kapandji ignores finger-finger collisions; the per-object thumb poses are tuned to this
+  model and will need re-searching when the hand changes. Renders need EGL (`apt install libegl1`).

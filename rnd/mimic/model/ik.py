@@ -55,6 +55,10 @@ class FingerIK:
             mujoco.mj_jacSite(self.m, self.d, jacp, None, self.site)
             J = jacp[:, self.dadr]
             dq = J.T @ np.linalg.solve(J @ J.T + self.lam2 * np.eye(3), e)
+            stuck = ((q <= self.lo) & (dq < 0)) | ((q >= self.hi) & (dq > 0))
+            if stuck.any():  # drop joints pinned at a limit so the rest can still move
+                J = J * ~stuck
+                dq = J.T @ np.linalg.solve(J @ J.T + self.lam2 * np.eye(3), e)
             q = np.clip(q + dq, self.lo, self.hi)
         return q, float(np.linalg.norm(target - self.tip(q)))
 

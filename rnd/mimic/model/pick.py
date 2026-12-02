@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from model.grasps import GRASPS, closed_pose, preshape
+from model.grasps import GRASPS, closed_pose, preshape, thumb
 from model.scene import TIMESTEP, load_scene
 from model.ycb import YCB
 
@@ -23,6 +23,7 @@ SLIP_MAX = 0.005  # m
 class Pick:
     grasp: str
     offset: tuple  # hand origin relative to object top centre before the descent, m
+    thumb: tuple = None  # (cmc_flex, cmc_abd, mcp, ip) deg, overrides the grasp's thumb
 
 
 @dataclass
@@ -37,18 +38,18 @@ class PickResult:
         return self.lift >= LIFT_MIN and self.slip <= SLIP_MAX
 
 
-# Per-object approach, tuned by searching offsets in simulation.
+# Per-object approach and thumb pose, tuned by searching offsets and thumb angles in simulation.
 PICKS = {
-    "tomato_soup_can": Pick("medium_wrap", (0.024, -0.084, 0.002)),
-    "tuna_fish_can": Pick("power_sphere", (0.024, -0.084, 0.002)),
-    "potted_meat_can": Pick("power_sphere", (0.005, -0.093, 0.015)),
-    "banana": Pick("tip_pinch", (0.032, -0.097, 0.007)),
-    "apple": Pick("power_sphere", (0.031, -0.072, 0.014)),
-    "lemon": Pick("medium_wrap", (0.031, -0.072, 0.014)),
-    "orange": Pick("power_sphere", (0.021, -0.064, 0.002)),
-    "tennis_ball": Pick("sphere_4_finger", (0.031, -0.072, 0.014)),
-    "foam_brick": Pick("large_diameter", (0.032, -0.097, 0.007)),
-    "rubiks_cube": Pick("large_diameter", (0.024, -0.084, 0.002)),
+    "tomato_soup_can": Pick("sphere_4_finger", (-0.002, -0.108, 0.010), (44, 9, -7, 66)),
+    "tuna_fish_can": Pick("sphere_4_finger", (-0.009, -0.079, 0.008), (44, 9, -7, 66)),
+    "potted_meat_can": Pick("sphere_4_finger", (-0.002, -0.093, 0.007), (-19, 42, 6, 40)),
+    "banana": Pick("small_diameter", (0.006, -0.093, 0.005), (-18, 40, -3, 72)),
+    "apple": Pick("precision_sphere", (-0.006, -0.085, 0.010), (38, 8, 40, 15)),
+    "lemon": Pick("power_sphere", (0.008, -0.093, 0.006), (27, 41, 40, 26)),
+    "orange": Pick("precision_sphere", (0.009, -0.105, 0.005), (38, 8, 40, 15)),
+    "tennis_ball": Pick("power_sphere", (0.001, -0.101, 0.017), (43, 15, 51, 48)),
+    "foam_brick": Pick("power_sphere", (0.015, -0.082, 0.004), (20, 11, -1, 59)),
+    "rubiks_cube": Pick("sphere_4_finger", (0.011, -0.092, 0.009), (44, 9, -7, 66)),
 }
 
 
@@ -56,7 +57,8 @@ def _top(obj):
     return 2 * obj.rest_z
 
 
-def run_pick(name, pick=None, settle=0.2, close_time=0.8, lift_time=1.0):
+def run_pick(name, pick=None, settle=0.2, close_time=0.8, lift_time=1.0, on_step=None):
+    """on_step(model, data), if given, is called after every physics step (e.g. to record frames)."""
     obj, pick = YCB[name], pick or PICKS[name]
     start = np.array([pick.offset[0], pick.offset[1], _top(obj) + pick.offset[2] + DESCEND])
     m = load_scene(obj, start, (0, 0, 0))
@@ -73,11 +75,15 @@ def run_pick(name, pick=None, settle=0.2, close_time=0.8, lift_time=1.0):
     def run(t):
         for _ in range(int(round(t / TIMESTEP))):
             mujoco.mj_step(m, d)
+            if on_step:
+                on_step(m, d)
 
     def in_hand():
         return d.xmat[hb].reshape(3, 3).T @ (d.xpos[ob] - d.xpos[hb])
 
     closed = closed_pose(m, GRASPS[pick.grasp])
+    if pick.thumb:
+        closed.update({j: np.radians(v) for j, v in thumb(*pick.thumb).items()})
     set_targets(preshape(closed))
     run(settle)
     mount(-DESCEND)

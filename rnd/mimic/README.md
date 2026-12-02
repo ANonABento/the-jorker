@@ -16,3 +16,11 @@ Empty for now. The plan is in [`plans/mimic-hand/plan.md`](../../plans/mimic-han
   (clamped to their limits, random restarts) and returns `IKResult(qpos, error, reachable)`;
   `reachable` means the tip got within `tol` (1 mm).
 - Test: `tests/test_ik.py` (50 reachable targets per digit within 2 mm, 10 out-of-workspace targets flagged).
+
+## Benchmark suite (task 5)
+- `python -m bench.run` (from `rnd/mimic`; headless, needs EGL, e.g. `apt install libegl1`) runs
+  Kapandji (`bench/kapandji.py`, thumb tip on the 10 standard targets, 1 mm), taxonomy coverage
+  (`bench/coverage.py`) and the 10 YCB picks, and writes `bench/out/`: `report.json`, `report.md`
+  (pass/fail table), `ycb_picks.mp4` and one `grasp_*.png` per grasp. Exit 0 = all pass.
+  `--no-render` skips the video and PNGs.
+- Test: `tests/test_bench.py`.
