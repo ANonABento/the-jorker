@@ -42,3 +42,8 @@ See the task list in chat (6 tasks, in dependency order).
 - License: MyoHub/myo_sim is Apache-2.0 (checked), so vendoring is allowed. Not vendored yet: the generated parametric hand was enough for the size and ROM gates, and stripping MyoHand's muscles and refitting its meshes to 186/83/112 is its own job.
 - Left: swap capsule bones for MyoHand bone meshes/joint axes if anatomy fidelity matters for grasps (keep the site names: `wrist_crease`, `<digit>_tip`, `<finger>_mcp`, `breadth_radial/ulnar`). Contact params (`solref`/`solimp`, pads) not tuned yet.
 - Surprise: the repo has no test runner config, so `swe.sh check` finds no checks; run pytest from `rnd/mimic`.
+
+### Task 3: per-finger IK (done)
+- Done: `rnd/mimic/model/ik.py`, damped least-squares (lambda 1e-3) per digit on the task-2 model, joint limits by clamping, up to 8 seeds (mid-range first, then random). `reachable` = tip error <= 1 mm. `tests/test_ik.py`: per digit, 50 targets from random in-limit poses all reached within 2 mm; 10 targets beyond the digit's max reach all flagged unreachable.
+- Left: position-only (no fingertip orientation). Out-of-workspace tests use targets beyond reach; targets inside the reach sphere but outside the joint-limited workspace are flagged the same way (no converging seed) but aren't tested separately. IK ignores collisions between fingers.
+- Surprise: none; added a root `.gitignore` for `__pycache__`.
