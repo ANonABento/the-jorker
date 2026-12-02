@@ -36,3 +36,9 @@ See the task list in chat (6 tasks, in dependency order).
 - Renders (OpenSCAD 2021.01): 8 of 12 .scad render to STL. The 4 that don't (p10_prox_v4_7, p11_mid_v4_7, p12_tip_v4_3, p16_metacarpal_v4_7) `import()` STLs (p10_v46, p11_v46, p11_v47_swept, p12_v42, p16_v46, p10_v47) that were never committed. They fail the same way at the pre-move commit, so the move didn't cause it.
 - Left: commit those input STLs (or regenerate them) so the v4.x files build. Their headers also ask for OpenSCAD 2025+ (Manifold).
 - Surprise: the repo had no plan.md, so this file is now in the repo at `plans/mimic-hand/plan.md`.
+
+### Task 2: human hand model scaled to spec (done)
+- Done: `rnd/mimic/spec/hand_anthro.yaml` (186/83/112 mm p50 with p5/p95, `scale`, ROM table) and `rnd/mimic/model/build_hand.py`, which generates a MuJoCo right hand: capsule bones, 5 digits, 20 hinge joints with limits from the yaml ROM table, one position actuator per joint. pytest checks it loads, length/breadth/palm within ±2% (measured from sites in the compiled model), every limit inside the ROM table, and that `scale` resizes it.
+- License: MyoHub/myo_sim is Apache-2.0 (checked), so vendoring is allowed. Not vendored yet: the generated parametric hand was enough for the size and ROM gates, and stripping MyoHand's muscles and refitting its meshes to 186/83/112 is its own job.
+- Left: swap capsule bones for MyoHand bone meshes/joint axes if anatomy fidelity matters for grasps (keep the site names: `wrist_crease`, `<digit>_tip`, `<finger>_mcp`, `breadth_radial/ulnar`). Contact params (`solref`/`solimp`, pads) not tuned yet.
+- Surprise: the repo has no test runner config, so `swe.sh check` finds no checks; run pytest from `rnd/mimic`.
