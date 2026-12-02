@@ -1,0 +1,92 @@
+"""Approach / close / lift / hold sequence for one YCB object, palm down from above.
+
+Phases: pre-shape above the object, descend `DESCEND`, close to the grasp pose, lift `LIFT`,
+then hold for `HOLD` seconds. Slip is how far the object moves in the hand frame during the hold.
+"""
+from dataclasses import dataclass
+
+import mujoco
+import numpy as np
+
+from model.grasps import GRASPS, closed_pose, preshape
+from model.scene import TIMESTEP, load_scene
+from model.ycb import YCB
+
+DESCEND = 0.04  # m
+LIFT = 0.12  # m, mount travel; the object must rise >= LIFT_MIN
+LIFT_MIN = 0.10
+HOLD = 3.0  # s
+SLIP_MAX = 0.005  # m
+
+
+@dataclass(frozen=True)
+class Pick:
+    grasp: str
+    offset: tuple  # hand origin relative to object top centre before the descent, m
+
+
+@dataclass
+class PickResult:
+    obj: str
+    grasp: str
+    lift: float  # m the object rose
+    slip: float  # m the object moved in the hand frame during the hold
+
+    @property
+    def success(self):
+        return self.lift >= LIFT_MIN and self.slip <= SLIP_MAX
+
+
+# Per-object approach, tuned by searching offsets in simulation.
+PICKS = {
+    "tomato_soup_can": Pick("medium_wrap", (0.024, -0.084, 0.002)),
+    "tuna_fish_can": Pick("power_sphere", (0.024, -0.084, 0.002)),
+    "potted_meat_can": Pick("power_sphere", (0.005, -0.093, 0.015)),
+    "banana": Pick("tip_pinch", (0.032, -0.097, 0.007)),
+    "apple": Pick("power_sphere", (0.031, -0.072, 0.014)),
+    "lemon": Pick("medium_wrap", (0.031, -0.072, 0.014)),
+    "orange": Pick("power_sphere", (0.021, -0.064, 0.002)),
+    "tennis_ball": Pick("sphere_4_finger", (0.031, -0.072, 0.014)),
+    "foam_brick": Pick("large_diameter", (0.032, -0.097, 0.007)),
+    "rubiks_cube": Pick("large_diameter", (0.024, -0.084, 0.002)),
+}
+
+
+def _top(obj):
+    return 2 * obj.rest_z
+
+
+def run_pick(name, pick=None, settle=0.2, close_time=0.8, lift_time=1.0):
+    obj, pick = YCB[name], pick or PICKS[name]
+    start = np.array([pick.offset[0], pick.offset[1], _top(obj) + pick.offset[2] + DESCEND])
+    m = load_scene(obj, start, (0, 0, 0))
+    d = mujoco.MjData(m)
+    ob, hb = m.body("object").id, m.body("hand").id
+
+    def set_targets(q):
+        for j, v in q.items():
+            d.ctrl[m.actuator(f"act_{j}").id] = v
+
+    def mount(z):
+        d.ctrl[m.actuator("act_mount_z").id] = z
+
+    def run(t):
+        for _ in range(int(round(t / TIMESTEP))):
+            mujoco.mj_step(m, d)
+
+    def in_hand():
+        return d.xmat[hb].reshape(3, 3).T @ (d.xpos[ob] - d.xpos[hb])
+
+    closed = closed_pose(m, GRASPS[pick.grasp])
+    set_targets(preshape(closed))
+    run(settle)
+    mount(-DESCEND)
+    run(0.5)
+    set_targets(closed)
+    run(close_time)
+    z0 = d.xpos[ob][2]
+    mount(LIFT - DESCEND)
+    run(lift_time)
+    r0 = in_hand()
+    run(HOLD)
+    return PickResult(name, pick.grasp, float(d.xpos[ob][2] - z0), float(np.linalg.norm(in_hand() - r0)))
