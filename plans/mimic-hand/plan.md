@@ -1,0 +1,38 @@
+# Plan: mimic-hand (human-first 5-finger end effector)
+Repo: ANonABento/the-jorker
+
+## Requirements
+1. Repo top level is split into parallel R&D folders: `rnd/forge/` (all existing CAD-first work, moved as-is with history, still builds) and `rnd/mimic/` (this project). A root README lists both.
+2. The reference hand is a 50th-percentile adult right hand: hand length 186 mm (wrist crease to middle fingertip), breadth 83 mm across the knuckles, palm length 112 mm. These are the midpoint of ANSUR II male and female medians (193/180, 88/78, 116/108 mm). The values live in one `rnd/mimic/spec/hand_anthro.yaml` with min and max for the 5th and 95th percentiles.
+3. The MuJoCo human hand model (from the MyoHand skeleton, with tendons/muscles replaced by joint position actuators) is scaled to match Req 2 within ±2%. Joint limits follow published human ranges of motion.
+4. Per-finger IK: given a fingertip target, each finger reaches it within 2 mm when the target is reachable and reports failure when it isn't.
+5. Grasp library: at least 10 Feix taxonomy grasps as scripted poses plus approach/close/lift sequences.
+6. Benchmarks produce `report.json` and a pass/fail table:
+   - Kapandji score (0–10), where the human target is ≥ 9.
+   - Taxonomy coverage: grasps that hold.
+   - YCB pick-and-lift: lift ≥ 10 cm, hold for 3 s, success on ≥ 8 of 10 objects.
+7. A rendered MP4 shows the human hand picking up the YCB objects, plus a still render of each grasp.
+8. Baseline freeze: the human scores are saved to `baseline.json`. The gate test fails any later model that drops below its threshold: Kapandji −1, coverage −10%, YCB −1 object.
+
+## Design
+- **MuJoCo with position actuators first.** Scripted IK doesn't need muscles. Keeping the MyoHand bone geometry and joint axes preserves the anatomy, and position actuators keep control simple.
+- **Midpoint size**, so the hand isn't biased toward either sex. A scale factor in the yaml lets you resize the hand later, including to your own hand.
+- **The gate is a pytest test against `baseline.json`.** Every later hardware swap (bones → joints → tendons → motors) has to pass it. That's the enforcement mechanism.
+- **Headless EGL rendering** so CI and the sandbox can produce videos.
+
+## Tasks
+See the task list in chat (6 tasks, in dependency order).
+
+## Risks
+- MyoHand license and asset terms: check them before vendoring. The fallback is MANO plus a hand-built MJCF.
+- Contact tuning (friction, soft contacts) may make grasps look fake. Fix it with tuned `solref`/`solimp` and pad geoms.
+- Scripted grasps on unfamiliar YCB shapes may fail. Each object gets a per-object approach pose.
+- Moving files could break forge's relative paths. Task 1 has to verify that forge still renders.
+
+## Handoff
+### Task 1: split repo into R&D folders (done)
+- Done: `git mv` of AGENTS.md, CHANGELOG.md, README.md, STATUS.md, cad/, docs/ into `rnd/forge/`. Empty `rnd/mimic/` with README. New root README listing both.
+- Paths: no edits needed. cad/ and docs/ moved together, so every `include <../../lib/params.scad>` and every doc reference (`docs/...`, `cad/...`) still resolves relative to `rnd/forge/`.
+- Renders (OpenSCAD 2021.01): 8 of 12 .scad render to STL. The 4 that don't (p10_prox_v4_7, p11_mid_v4_7, p12_tip_v4_3, p16_metacarpal_v4_7) `import()` STLs (p10_v46, p11_v46, p11_v47_swept, p12_v42, p16_v46, p10_v47) that were never committed. They fail the same way at the pre-move commit, so the move didn't cause it.
+- Left: commit those input STLs (or regenerate them) so the v4.x files build. Their headers also ask for OpenSCAD 2025+ (Manifold).
+- Surprise: the repo had no plan.md, so this file is now in the repo at `plans/mimic-hand/plan.md`.
