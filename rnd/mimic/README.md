@@ -24,3 +24,16 @@ Empty for now. The plan is in [`plans/mimic-hand/plan.md`](../../plans/mimic-han
   (pass/fail table), `ycb_picks.mp4` and one `grasp_*.png` per grasp. Exit 0 = all pass.
   `--no-render` skips the video and PNGs.
 - Test: `tests/test_bench.py`.
+
+## Model source and licenses
+- MyoHand (MyoHub/myo_sim, used by MyoSuite) was checked: its repo is Apache License 2.0
+  (https://github.com/MyoHub/myo_sim/blob/main/LICENSE), so vendoring it would have been allowed
+  with the license copy, change notices and attribution.
+- Not used anyway: MyoHand is driven by muscles/tendons and ships mesh bones; plan Req 3 would strip those
+  for position actuators, and re-scaling its meshes to the yaml targets (and to `scale`) is harder than
+  generating the hand. A generated capsule hand keeps every size in `spec/hand_anthro.yaml`.
+- MANO was not used either (its license is non-commercial research only). No MANO or MyoHand data,
+  meshes or parameters are in this repo.
+- `model/build_hand.py` builds the hand from scratch: sizes from ANSUR II hand dimensions (midpoint of
+  male/female medians, see the yaml), joint limits from AAOS joint-motion norms and Hume et al. 1990,
+  and our own layout fractions for MCP heights, finger lengths and phalanx splits.

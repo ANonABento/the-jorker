@@ -74,3 +74,7 @@ See the task list in chat (6 tasks, in dependency order).
 - Limits: Kapandji drop > 1, valid grasps drop > 10% of 12 (2 or more lost), YCB held drop > 1.
 - Thumb opposition locked (`thumb_cmc_abd` range [0, 0.01] deg) fails the gate; the test builds that copy itself.
 - Left: nothing for task 6. "Model path" means a spec YAML, because the YCB scene is built from the spec, not from MJCF.
+
+### Task 7: review fixes round 1 (2026-12-01)
+- Done: README section on the MyoHand license (Apache-2.0, checked; not used and why), MANO not used, and what the hand-built model is based on; build_hand.py docstring points to it.
+- Left: nothing. Surprise: MyoHand's license would have allowed vendoring; the hand-built choice was technical.

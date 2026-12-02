@@ -1,5 +1,6 @@
 """Build the reference right-hand MJCF from spec/hand_anthro.yaml.
 
+Hand-built (no MyoHand or MANO data; see README 'Model source and licenses').
 Capsule bones, hinge joints with human ROM limits, one position actuator per joint.
 Frame: wrist crease at the origin, fingers along +y, palm normal +z, thumb on -x.
 Run `python -m model.build_hand` from rnd/mimic to write model/right_hand.xml.
