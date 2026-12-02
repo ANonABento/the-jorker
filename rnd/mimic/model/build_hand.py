@@ -68,11 +68,12 @@ def build_mjcf(spec):
     body.append(f'<site name="breadth_ulnar" pos="{xs[3] + r:.5f} {lay["mcp_height"]["little"] * pl:.5f} 0" size="0.002"/>')
     tc = lay["thumb_cmc"]
     Lt = finger_len * lay["finger_length"]["thumb"]
-    body.append(f'<body name="thumb_base" pos="{-tc["x"] * hb:.5f} {tc["y"] * pl:.5f} 0" euler="0 0 35">')
+    te = " ".join(str(a) for a in lay["thumb_euler"])
+    body.append(f'<body name="thumb_base" pos="{-tc["x"] * hb:.5f} {tc["y"] * pl:.5f} 0" euler="{te}">')
     tj = [[("cmc_flex", "0 0 1", rom["thumb_cmc_flex"]), ("cmc_abd", "-1 0 0", rom["thumb_cmc_abd"])],
           [("mcp_flex", "0 0 1", rom["thumb_mcp_flex"])],
           [("ip_flex", "0 0 1", rom["thumb_ip_flex"])]]
-    body += _chain("thumb", [Lt * s for s in (0.40, 0.33, 0.27)], r * 1.1, tj)
+    body += _chain("thumb", [Lt * s for s in lay["thumb_split"]], r * 1.1, tj)
     body.append("</body>")
     actuated += [f"thumb_{s}" for seg in tj for s, _, _ in seg]
     acts = [f'<position name="act_{j}" joint="{j}" kp="{KP}" inheritrange="1"/>' for j in actuated]

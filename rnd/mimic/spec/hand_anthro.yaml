@@ -10,9 +10,11 @@ dimensions:
 layout:
   finger_radius: 0.105          # of hand_breadth
   mcp_height: {index: 0.97, middle: 1.0, ring: 0.96, little: 0.88}   # of palm_length
-  finger_length: {index: 0.93, middle: 1.0, ring: 0.96, little: 0.76, thumb: 0.82}  # of middle finger length
+  finger_length: {index: 0.93, middle: 1.0, ring: 0.96, little: 0.76, thumb: 1.45}  # of middle finger length; thumb includes its metacarpal
   phalanx_split: [0.48, 0.30, 0.22]   # proximal / middle / distal share of finger length
-  thumb_cmc: {x: 0.30, y: 0.22}       # radial offset (of breadth) and height (of palm_length)
+  thumb_cmc: {x: 0.45, y: 0.20}       # radial offset (of breadth) and height (of palm_length)
+  thumb_split: [0.46, 0.31, 0.23]     # metacarpal / proximal / distal share of thumb length
+  thumb_euler: [75, -77, 71]          # CMC frame, deg (x, y, z): pronated so the thumb opposes the fingers
 # Human active range of motion, degrees (flexion / abduction positive).
 # Sources: AAOS joint-motion norms; Hume et al. 1990 (J Hand Surg) for thumb and finger flexion.
 rom_deg:
