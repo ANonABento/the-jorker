@@ -1,0 +1,6 @@
+mujoco>=3.1
+pyyaml
+pytest
+numpy
+imageio
+imageio-ffmpeg

@@ -1,0 +1,22 @@
+name: mimic regression gate
+
+on:
+  push:
+    paths: ["rnd/mimic/**", ".github/workflows/mimic-gate.yml"]
+  pull_request:
+    paths: ["rnd/mimic/**", ".github/workflows/mimic-gate.yml"]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rnd/mimic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Gate the human model against baseline.json
+        run: python -m pytest -q tests/test_gate.py --model spec/hand_anthro.yaml

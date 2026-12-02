@@ -1,0 +1,28 @@
+# Reference right hand, 50th percentile adult (plan Req 2).
+# p50 = midpoint of ANSUR II male/female medians (193/180, 88/78, 116/108 mm).
+# p5 / p95 = 5th female / 95th male percentile bounds. All lengths in mm.
+scale: 1.0          # multiplies p50 targets; set to resize the model (e.g. to your own hand)
+dimensions:
+  hand_length:  {p5: 165, p50: 186, p95: 205}   # wrist crease to middle fingertip
+  hand_breadth: {p5: 72,  p50: 83,  p95: 95}    # across the metacarpal heads (knuckles)
+  palm_length:  {p5: 98,  p50: 112, p95: 124}   # wrist crease to middle MCP crease
+# Model layout, as fractions (not targets; shape only).
+layout:
+  finger_radius: 0.105          # of hand_breadth
+  mcp_height: {index: 0.97, middle: 1.0, ring: 0.96, little: 0.88}   # of palm_length
+  finger_length: {index: 0.93, middle: 1.0, ring: 0.96, little: 0.76, thumb: 1.45}  # of middle finger length; thumb includes its metacarpal
+  phalanx_split: [0.48, 0.30, 0.22]   # proximal / middle / distal share of finger length
+  thumb_cmc: {x: 0.45, y: 0.20}       # radial offset (of breadth) and height (of palm_length)
+  thumb_split: [0.46, 0.31, 0.23]     # metacarpal / proximal / distal share of thumb length
+  thumb_euler: [75, -77, 71]          # CMC frame, deg (x, y, z): pronated so the thumb opposes the fingers
+# Human active range of motion, degrees (flexion / abduction positive).
+# Sources: AAOS joint-motion norms; Hume et al. 1990 (J Hand Surg) for thumb and finger flexion.
+rom_deg:
+  mcp_flex:      [-30, 90]
+  mcp_abd:       [-20, 20]
+  pip_flex:      [0, 110]
+  dip_flex:      [-5, 80]
+  thumb_cmc_flex: [-20, 45]
+  thumb_cmc_abd:  [0, 60]
+  thumb_mcp_flex: [-10, 55]
+  thumb_ip_flex:  [-15, 80]
