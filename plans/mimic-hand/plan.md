@@ -66,3 +66,11 @@ See the task list in chat (6 tasks, in dependency order).
   one random target with a joint at its limit).
 - Left: Kapandji ignores finger-finger collisions; the per-object thumb poses are tuned to this
   model and will need re-searching when the hand changes. Renders need EGL (`apt install libegl1`).
+
+### Task 6 handoff: Freeze human baseline and gate
+- Done: `rnd/mimic/baseline.json` (task-5 report: Kapandji 10, 12 valid grasps, YCB 10/10); `bench/gate.py` scores any hand
+  spec YAML and lists regressions; `tests/test_gate.py` (`pytest tests/test_gate.py --model <spec.yaml>`); CI workflow
+  `.github/workflows/mimic-gate.yml` runs the gate on the human spec. `run_pick` gained a `spec=` argument.
+- Limits: Kapandji drop > 1, valid grasps drop > 10% of 12 (2 or more lost), YCB held drop > 1.
+- Thumb opposition locked (`thumb_cmc_abd` range [0, 0.01] deg) fails the gate; the test builds that copy itself.
+- Left: nothing for task 6. "Model path" means a spec YAML, because the YCB scene is built from the spec, not from MJCF.

@@ -57,11 +57,12 @@ def _top(obj):
     return 2 * obj.rest_z
 
 
-def run_pick(name, pick=None, settle=0.2, close_time=0.8, lift_time=1.0, on_step=None):
-    """on_step(model, data), if given, is called after every physics step (e.g. to record frames)."""
+def run_pick(name, pick=None, settle=0.2, close_time=0.8, lift_time=1.0, on_step=None, spec=None):
+    """on_step(model, data), if given, is called after every physics step (e.g. to record frames).
+    spec: hand spec dict to build the hand from (default: the human spec)."""
     obj, pick = YCB[name], pick or PICKS[name]
     start = np.array([pick.offset[0], pick.offset[1], _top(obj) + pick.offset[2] + DESCEND])
-    m = load_scene(obj, start, (0, 0, 0))
+    m = load_scene(obj, start, (0, 0, 0), spec)
     d = mujoco.MjData(m)
     ob, hb = m.body("object").id, m.body("hand").id
 

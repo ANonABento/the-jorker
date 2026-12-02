@@ -1,0 +1,8 @@
+{
+  "source": "bench/out/report.json from task 5 (commit 0fc89c7), human spec spec/hand_anthro.yaml",
+  "scores": {
+    "kapandji": 10,
+    "coverage_valid": 12,
+    "ycb_held": 10
+  }
+}
